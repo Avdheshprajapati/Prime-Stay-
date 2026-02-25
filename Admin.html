@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin | Prime Stay Reservations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 p-10 font-sans text-gray-800">
+    <div class="max-w-6xl mx-auto bg-white p-8 shadow-sm rounded-sm">
+        <h1 class="text-3xl font-serif italic mb-8 border-b pb-4">Management Dashboard</h1>
+        <div id="admin-table" class="space-y-4"></div>
+    </div>
+    <script>
+        async function loadAll() {
+            const table = document.getElementById('admin-table');
+            try {
+                const res = await fetch('bookings.php?admin=true');
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    table.innerHTML = `<p class="text-gray-500">No bookings yet.</p>`;
+                    return;
+                }
+
+                table.innerHTML = data.map(b => `
+                    <div class="p-4 border-b flex justify-between items-center">
+                        <span><b>Guest ID #${b.user_id}</b> - ${b.room_type}</span>
+                        <span class="font-bold text-green-800">&#8377;${parseFloat(b.total_price).toLocaleString('en-IN')}</span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                table.innerHTML = `<p class="text-red-600">Failed to load bookings.</p>`;
+            }
+        }
+
+        loadAll();
+    </script>
+</body>
+</html>

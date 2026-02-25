@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chef Admin | Prime Stay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:italic,wght@0,600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#1a2e22] text-white p-10 font-sans">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="font-serif text-4xl italic mb-10 border-b border-white/10 pb-4">Chef's Guest Book</h1>
+        <div id="feedback-grid" class="grid md:grid-cols-2 gap-6"></div>
+    </div>
+    <script>
+        async function fetchFeedback() {
+            const grid = document.getElementById('feedback-grid');
+            try {
+                const res = await fetch('feedback.php');
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    grid.innerHTML = `<p class="text-gray-300">No feedback yet.</p>`;
+                    return;
+                }
+
+                grid.innerHTML = data.map(f => `
+                    <div class="bg-white/5 p-6 border border-white/10 rounded-sm">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold">${f.name}</span>
+                            <span class="text-yellow-400">${'&#9733;'.repeat(Number(f.rating) || 0)}</span>
+                        </div>
+                        <p class="text-sm italic text-gray-400">"${f.comment}"</p>
+                        <p class="text-[10px] text-gray-500 mt-4 uppercase tracking-widest">${f.created_at}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                grid.innerHTML = `<p class="text-red-300">Failed to load feedback.</p>`;
+            }
+        }
+
+        fetchFeedback();
+    </script>
+</body>
+</html>
